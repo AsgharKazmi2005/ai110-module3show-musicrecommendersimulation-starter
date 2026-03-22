@@ -13,6 +13,17 @@ from typing import List, Dict, Tuple, Optional
 
 from dataset import POSITIVE_WORDS, NEGATIVE_WORDS
 
+# Words that flip the sentiment of the next signal word.
+NEGATION_WORDS = {"not", "no", "never", "don't", "cant", "can't", "won't", "didn't", "isn't", "aren't"}
+
+# Emoji → score contribution.  Negative values for sad/sarcasm, positive for joy/love.
+EMOJI_SCORES: Dict[str, int] = {
+    "😭": -1, "😢": -1, "😞": -1, "😠": -1, "😡": -1,
+    "🙃": -1,   # upside-down smile — common sarcasm marker
+    "💀": -1,   # "dead" / overwhelmed (often self-deprecating)
+    "🎉": 1, "😊": 1, "😄": 1, "😂": 1, "❤️": 1, "✨": 1, "🐶": 1,
+}
+
 
 class MoodAnalyzer:
     """
@@ -53,8 +64,17 @@ class MoodAnalyzer:
           - Normalize repeated characters ("soooo" -> "soo")
         """
         cleaned = text.strip().lower()
-        tokens = cleaned.split()
+        raw_tokens = cleaned.split()
 
+        # Strip leading/trailing ASCII punctuation from each token so that
+        # "love!" and "love" both match, while leaving emoji characters intact.
+        tokens = []
+        for tok in raw_tokens:
+            tok = tok.strip(".,!?;:\"'()-")
+            if tok:
+                tokens.append(tok)
+
+        print(f"[preprocess] '{text}' -> {tokens}")
         return tokens
 
     # ---------------------------------------------------------------------
@@ -75,15 +95,38 @@ class MoodAnalyzer:
           - Give some words higher weights than others (for example "hate" < "annoyed")
           - Treat emojis or slang (":)", "lol", "💀") as strong signals
         """
-        # TODO: Implement this method.
-        #   1. Call self.preprocess(text) to get tokens.
-        #   2. Loop over the tokens.
-        #   3. Increase the score for positive words, decrease for negative words.
-        #   4. Return the total score.
-        #
-        # Hint: if you implement negation, you may want to look at pairs of tokens,
-        # like ("not", "happy") or ("never", "fun").
-        pass
+        tokens = self.preprocess(text)
+        score = 0
+        negate = False  # flips when we just saw a negation word
+
+        for token in tokens:
+            # Check if this token is a negation trigger.
+            if token in NEGATION_WORDS:
+                negate = True
+                continue
+
+            # Determine the raw signal for this token.
+            word_score = 0
+            if token in self.positive_words:
+                word_score = 1
+            elif token in self.negative_words:
+                word_score = -1
+            else:
+                # Check whether any known emoji appears inside this token
+                # (handles cases like "😭🎉" that arrive as one unsplit chunk).
+                for emoji, val in EMOJI_SCORES.items():
+                    if emoji in token:
+                        word_score += val
+
+            # Apply negation: flip the signal, then reset the flag.
+            if word_score != 0:
+                if negate:
+                    word_score = -word_score
+                negate = False  # negation consumed
+
+            score += word_score
+
+        return score
 
     # ---------------------------------------------------------------------
     # Label prediction
@@ -105,12 +148,34 @@ class MoodAnalyzer:
         Just remember that whatever labels you return should match the labels
         you use in TRUE_LABELS in dataset.py if you care about accuracy.
         """
-        # TODO: Implement this method.
-        #   1. Call self.score_text(text) to get the numeric score.
-        #   2. Return "positive" if the score is above 0.
-        #   3. Return "negative" if the score is below 0.
-        #   4. Return "neutral" otherwise.
-        pass
+        score = self.score_text(text)
+
+        # Count raw positive and negative signals to detect "mixed" posts —
+        # posts where both kinds of sentiment appear regardless of the net score.
+        tokens = self.preprocess(text)
+        pos_hits = 0
+        neg_hits = 0
+        for token in tokens:
+            if token in self.positive_words:
+                pos_hits += 1
+            elif token in self.negative_words:
+                neg_hits += 1
+            else:
+                for emoji, val in EMOJI_SCORES.items():
+                    if emoji in token:
+                        if val > 0:
+                            pos_hits += 1
+                        elif val < 0:
+                            neg_hits += 1
+
+        if pos_hits > 0 and neg_hits > 0:
+            return "mixed"
+        elif score > 0:
+            return "positive"
+        elif score < 0:
+            return "negative"
+        else:
+            return "neutral"
 
     # ---------------------------------------------------------------------
     # Explanations (optional but recommended)

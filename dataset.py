@@ -67,6 +67,7 @@ TRUE_LABELS = [
     "negative",  # "I am not happy about this"
 ]
 
+
 # TODO: Add 5-10 more posts and labels.
 #
 # Requirements:
@@ -92,3 +93,29 @@ TRUE_LABELS = [
 #
 # Remember to keep them aligned:
 #   len(SAMPLE_POSTS) == len(TRUE_LABELS)
+
+SAMPLE_POSTS += [
+    "ngl this day hit different 😮‍💨",
+    "okay but why does everything have to be so hard rn 😭",
+    "just found out I got the internship!! no cap I'm crying 😭🎉",
+    "woke up late, missed the bus, spilled my coffee... love that for me 🙃",
+    "lowkey loving the vibes today ✨",
+    "I'm fine. totally fine. everything is fine 🙂",
+    "got some good news and bad news today so idk how to feel rn",
+    "this movie was so bad it was kinda good?? 💀",
+    "my dog looked at me today and I remembered life is worth living 🐶❤️",
+    "tired of being tired honestly",
+]
+
+TRUE_LABELS += [
+    "neutral",   # "ngl this day hit different 😮‍💨" — ambiguous, no clear valence
+    "negative",  # "okay but why does everything have to be so hard rn 😭"
+    "positive",  # "just found out I got the internship!! no cap I'm crying 😭🎉"
+    "negative",  # "woke up late, missed the bus, spilled my coffee... love that for me 🙃" — sarcasm
+    "positive",  # "lowkey loving the vibes today ✨"
+    "negative",  # "I'm fine. totally fine. everything is fine 🙂" — sarcastic, suppressed negative
+    "mixed",     # "got some good news and bad news today so idk how to feel rn"
+    "mixed",     # "this movie was so bad it was kinda good?? 💀"
+    "positive",  # "my dog looked at me today and I remembered life is worth living 🐶❤️"
+    "negative",  # "tired of being tired honestly"
+]

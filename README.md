@@ -65,3 +65,9 @@ During this lab you will:
 - When debugging, print tokens, scores, or intermediate choices.
 - Ask an AI assistant to help create edge case posts or unusual wording.
 - Try examples that mislead or confuse your model. Failure cases teach you the most.
+
+---
+
+## Instructor Summary
+
+The core concept here is that a model is just a set of assumptions we define, and every design choice, from which words you put on a list to how you label an ambiguous post, quietly shapes what the model believes. Students tend to focus on getting accuracy up, but the deeper goal is understanding *why* the model gets things right or wrong. I've taken AI coursework and a lot of the emphasis is one why something was returned. The hardest part for most students is the gap between what they *intend* the model to do and what it actually computes. For example, edge cases like sarcasm and the relative complexity of human speech is not something we can easily define using rules. AI tools like Copilot are genuinely useful for brainstorming realistic test posts and talking through implementation tradeoffs, but they will also confidently suggest labels for sarcastic or ambiguous examples without flagging the uncertainty, which is exactly the kind of overconfidence students should learn to notice and push back on. If a student is stuck on why their model keeps getting a post wrong, a good nudge is to ask them to trace the prediction by hand and walk through `preprocess`, then `score_text`, then `predict_label` on paper because that almost always reveals whether the issue is a missing word, a tokenization edge case, or a label that was harder to assign than it looked.
