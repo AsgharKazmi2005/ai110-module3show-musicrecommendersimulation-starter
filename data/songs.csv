@@ -1,0 +1,21 @@
+title,artist,genre,mood,energy,tempo_bpm,valence,danceability,acousticness
+Blinding Lights,The Weeknd,pop,energetic,0.8,171,0.6,0.7,0.0
+As It Was,Harry Styles,pop,melancholic,0.6,174,0.5,0.6,0.1
+Bad Guy,Billie Eilish,pop,dark,0.7,135,0.4,0.7,0.1
+Levitating,Dua Lipa,pop,happy,0.8,103,0.8,0.9,0.0
+Stay With Me,Sam Smith,pop,sad,0.4,84,0.2,0.4,0.3
+Bohemian Rhapsody,Queen,rock,dramatic,0.6,72,0.4,0.3,0.2
+Nothing Else Matters,Metallica,metal,melancholic,0.5,69,0.3,0.2,0.6
+Enter Sandman,Metallica,metal,dark,0.9,123,0.2,0.5,0.0
+Lose Yourself,Eminem,hip-hop,intense,0.9,171,0.3,0.7,0.0
+Good 4 U,Olivia Rodrigo,pop,angry,0.9,166,0.7,0.7,0.0
+drivers license,Olivia Rodrigo,pop,sad,0.3,76,0.2,0.3,0.4
+Electric Feel,MGMT,indie,happy,0.7,108,0.7,0.7,0.1
+Redbone,Childish Gambino,r&b,chill,0.5,96,0.6,0.7,0.2
+505,Arctic Monkeys,indie,melancholic,0.4,118,0.3,0.4,0.3
+Shake It Off,Taylor Swift,pop,happy,0.8,160,0.9,0.8,0.0
+Breathe Me,Sia,indie,sad,0.2,66,0.1,0.2,0.7
+HUMBLE.,Kendrick Lamar,hip-hop,intense,0.9,150,0.4,0.8,0.0
+Yellow,Coldplay,rock,romantic,0.5,88,0.5,0.4,0.4
+Clair de Lune,Debussy,classical,calm,0.1,72,0.6,0.1,1.0
+Uptown Funk,Bruno Mars,funk,energetic,0.9,115,0.9,0.9,0.0
