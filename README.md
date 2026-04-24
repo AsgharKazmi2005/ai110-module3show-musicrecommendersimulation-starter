@@ -1,4 +1,209 @@
-# The Mood Machine
+# VibeAI — Intelligent Music Recommender System
+
+> **Final Project Extension** — Evolved from The Mood Machine (Module 1-3) into a full applied AI system using Gemini AI, RAG, and an agentic Mood Journey Planner.
+
+---
+
+## What's New (Module 5 Extension)
+
+| Component | What it does |
+|---|---|
+| **Gemini AI Agent** | Understands natural-language requests, extracts preferences, generates personalized playlist narratives |
+| **RAG Retriever** | `songs.csv` is the knowledge base — retrieved songs are injected into the prompt so the LLM never hallucinates titles |
+| **Mood Journey Planner** | Say "I feel anxious, help me calm down" → AI designs a 3-phase emotional arc playlist |
+| **Guardrails** | Blocks harmful, empty, and injection-attempt inputs before the LLM sees them |
+| **Structured Logging** | Every interaction logged as JSON to `logs/` for observability |
+| **Reliability Test Suite** | 4 automated test suites: guardrails, edge cases, quality gate, and consistency |
+
+---
+
+## Quick Start
+
+### 1. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Set your Gemini API key
+
+```bash
+# Copy the env template (already created) and add your key
+# Get a free key at: https://aistudio.google.com/app/apikey
+```
+
+Open `.env` and replace `your_gemini_api_key_here` with your actual key.
+
+### 3. Run the application
+
+```bash
+# Interactive chat (default)
+python app.py
+
+# Guided Mood Journey planner
+python app.py --journey
+
+# Demo with preset prompts
+python app.py --demo
+
+# Reliability test suite
+python app.py --test
+
+# Original VibeFinder (unchanged)
+python src/main.py
+
+# Original rule-based Mood Machine (unchanged)
+python main.py
+```
+
+---
+
+## System Architecture
+
+```
+User Natural-Language Input
+         │
+         ▼
+ ┌───────────────────┐
+ │  Guardrails Layer │  ← blocks harmful / empty inputs
+ └────────┬──────────┘
+          │ (safe)
+          ▼
+ ┌──────────────────────────────────────────────┐
+ │           VibeAI Agent (Gemini)              │
+ │                                              │
+ │  Step 1 — ANALYZE                            │
+ │    Gemini reads natural language →           │
+ │    extracts genre, mood, energy, valence     │
+ │    detects Journey vs. Standard request      │
+ │                                              │
+ │  Step 2 — RETRIEVE (RAG)                     │
+ │    songs.csv knowledge base scored &         │
+ │    ranked → top candidates selected          │
+ │    (Journey: retrieve per phase arc)         │
+ │                                              │
+ │  Step 3 — GENERATE                           │
+ │    Gemini receives retrieved songs as        │
+ │    grounded context → writes personalized    │
+ │    playlist narrative + why each fits        │
+ │                                              │
+ │  Step 4 — EVALUATE                           │
+ │    Gemini self-rates quality (1-10)          │
+ │    logs feedback for observability           │
+ └────────┬─────────────────────────────────────┘
+          │
+          ▼
+ ┌───────────────────┐
+ │  Output + Logger  │  ← structured JSON log written to logs/
+ └───────────────────┘
+          │
+          ▼
+  Playlist + Narrative
+  (songs, why each fits, music psychology insight)
+```
+
+**Mood Journey branch** — activated when user says "I feel X, help me feel Y":
+
+```
+User Journey Request
+       │
+       ▼
+ PLAN:  Gemini designs 3-phase emotional arc
+       │
+       ▼
+ RETRIEVE: RAG fetches 2 songs per phase
+       │
+       ▼
+ GENERATE: Gemini writes arc narrative
+```
+
+---
+
+## Project Structure
+
+```
+├── app.py                  ← Main entry point (NEW)
+├── .env                    ← API key config (NEW — fill in your key)
+├── requirements.txt        ← Updated with google-generativeai, python-dotenv
+│
+├── src/
+│   ├── ai_agent.py         ← Gemini orchestrator (NEW)
+│   ├── rag_retriever.py    ← RAG component (NEW)
+│   ├── guardrails.py       ← Input/output safety (NEW)
+│   ├── logger_module.py    ← Structured JSON logging (NEW)
+│   ├── recommender.py      ← Original scoring engine (unchanged)
+│   └── main.py             ← Original VibeFinder CLI (unchanged)
+│
+├── tests/
+│   └── test_reliability.py ← 4-suite reliability tests (NEW)
+│
+├── data/
+│   └── songs.csv           ← 20-song knowledge base (unchanged)
+│
+├── assets/                 ← Architecture diagrams (NEW)
+├── logs/                   ← Session interaction logs (auto-created)
+│
+├── mood_analyzer.py        ← Original rule-based classifier (unchanged)
+├── main.py                 ← Original Mood Machine CLI (unchanged)
+├── dataset.py              ← Original word lists (unchanged)
+└── model_card.md           ← Original model documentation (unchanged)
+```
+
+---
+
+## AI Features Implemented
+
+### 1. Retrieval-Augmented Generation (RAG)
+Songs are retrieved from `songs.csv` **before** the LLM generates a response. The LLM only recommends songs that actually exist in the catalog — eliminating hallucination entirely.
+
+### 2. Agentic Workflow
+The agent runs a multi-step loop (ANALYZE → RETRIEVE → GENERATE → EVALUATE) and can branch into the **Mood Journey Planner** when it detects a transition request.
+
+### 3. Reliability Testing System
+Four automated test suites run via `python app.py --test`:
+- **Guardrail Validation** — harmful inputs are blocked
+- **Edge Case Handling** — unusual inputs still return results
+- **Quality Gate** — self-evaluated score ≥ 6/10
+- **Consistency Check** — same prompt 3× gives ≥ 40% song overlap
+
+### 4. Logging & Guardrails
+Every interaction is logged as structured JSON in `logs/`. Guardrails block inputs before the LLM is called.
+
+---
+
+## Example Interactions
+
+```
+You: I'm exhausted after a long week, help me decompress
+
+  Here's a playlist to help you unwind after a draining week.
+
+  1. "Clair de Lune" — Debussy
+     The gentle, unhurried piano creates space to breathe after
+     a week of constant demands.
+
+  2. "Redbone" — Childish Gambino
+     Its warm groove settles over you without asking anything of you.
+
+  Music insight: Slow tempos under 80 BPM actively lower cortisol
+  levels — your body follows the beat.
+
+  [Quality: 8/10 | RAG + Gemini Agentic Generation]
+```
+
+```
+You: I feel anxious. Help me transition to calm.
+
+  Mood Journey: anxious → calm
+
+  Phase 1 — Release:  "Good 4 U" — Olivia Rodrigo
+  Phase 2 — Bridge:   "Redbone" — Childish Gambino
+  Phase 3 — Arrive:   "Clair de Lune" — Debussy
+```
+
+---
+
+# The Mood Machine (Original)
 
 The Mood Machine is a simple text classifier that starts with a rule-based approach and can optionally be extended with a small machine learning model. It tries to guess whether a short piece of text sounds **positive**, **negative**, **neutral**, or even **mixed** based on patterns in your data.
 
